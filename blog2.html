@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savory Stories | Food Blog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FBF8F4;
+      --fg: #1F1D1B;
+      --muted: #7A746D;
+      --accent: #C65D3B;
+      --accent-light: #E8B4A0;
+      --accent-dark: #9A4528;
+      --card: #FFFFFF;
+      --border: #EBE6DF;
+      --warm: #F5EDE4;
+      --sage: #8B9A7D;
+      --cream: #FDF9F5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Cormorant Garamond', serif; }
+
+    .pattern-bg {
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(198, 93, 59, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(139, 154, 125, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(245, 237, 228, 0.5) 0%, transparent 70%);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .animate-on-scroll.visible {
+      animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; }
+    .stagger-4 { animation-delay: 0.2s; }
+    .stagger-5 { animation-delay: 0.25s; }
+    .stagger-6 { animation-delay: 0.3s; }
+    .stagger-7 { animation-delay: 0.35s; }
+    .stagger-8 { animation-delay: 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-on-scroll { opacity: 1; transform: none; animation: none !important; }
+    }
+
+    .recipe-card {
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px -15px rgba(31, 29, 27, 0.12);
+    }
+
+    .recipe-card:hover .card-image {
+      transform: scale(1.05);
+    }
+
+    .recipe-card .card-image {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .recipe-card .quick-view {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+
+    .recipe-card:hover .quick-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px -10px rgba(198, 93, 59, 0.5);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--fg);
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(198, 93, 59, 0.05);
+    }
+
+    .filter-chip {
+      transition: all 0.3s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .filter-chip:hover { background: var(--warm); }
+
+    .filter-chip.active {
+      background: var(--fg);
+      color: white;
+      border-color: var(--fg);
+    }
+
+    .like-btn { transition: all 0.25s ease; }
+    .like-btn:hover { transform: scale(1.15); }
+    .like-btn.liked svg { fill: var(--accent); stroke: var(--accent); }
+    .like-btn:active { transform: scale(0.95); }
+
+    .star-filled { color: #F59E0B; }
+    .star-empty { color: var(--border); }
+
+    .modal-overlay {
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      transform: scale(0.95) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-content {
+      transform: scale(1) translateY(0);
+    }
+
+    .time-badge {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mobile-nav {
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mobile-nav.open { transform: translateX(0); }
+
+    /* Steps styling */
+    .step-item {
+      position: relative;
+      padding-left: 3.5rem;
+      padding-bottom: 2rem;
+      border-left: 2px solid var(--border);
+      margin-left: 1rem;
+    }
+
+    .step-item:last-child {
+      border-left-color: transparent;
+      padding-bottom: 0;
+    }
+
+    .step-number {
+      position: absolute;
+      left: -1.25rem;
+      top: 0;
+      width: 2.5rem;
+      height: 2.5rem;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body class="pattern-bg">
+  <!-- Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[var(--bg)]/95 backdrop-blur-lg border-b border-[var(--border)]">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-20">
+        <a href="#" class="font-display text-2xl lg:text-3xl font-bold tracking-tight">
+          Savory Stories
+        </a>
+
+        <div class="hidden lg:flex items-center gap-10">
+          <a href="#recipes" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors font-medium">Recipes</a>
+          <a href="#categories" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors font-medium">Categories</a>
+          <a href="#trending" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors font-medium">Trending</a>
+          <a href="#about" class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors font-medium">About</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="searchToggle" class="p-2 rounded-full hover:bg-[var(--warm)] transition-colors" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </button>
+          <button class="hidden sm:flex btn-primary px-5 py-2.5 rounded-full font-semibold text-sm">
+            Subscribe
+          </button>
+          <button id="menuToggle" class="lg:hidden p-2 rounded-full hover:bg-[var(--warm)] transition-colors" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Navigation -->
+  <div id="mobileNav" class="mobile-nav fixed inset-y-0 right-0 w-80 bg-[var(--card)] z-50 shadow-2xl lg:hidden">
+    <div class="p-6 h-full flex flex-col">
+      <button id="closeMenu" class="self-end p-2 rounded-full hover:bg-[var(--warm)] transition-colors" aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <nav class="mt-8 flex flex-col gap-1">
+        <a href="#recipes" class="py-3 px-4 rounded-xl text-lg font-medium hover:bg-[var(--warm)] transition-colors">Recipes</a>
+        <a href="#categories" class="py-3 px-4 rounded-xl text-lg font-medium hover:bg-[var(--warm)] transition-colors">Categories</a>
+        <a href="#trending" class="py-3 px-4 rounded-xl text-lg font-medium hover:bg-[var(--warm)] transition-colors">Trending</a>
+        <a href="#about" class="py-3 px-4 rounded-xl text-lg font-medium hover:bg-[var(--warm)] transition-colors">About</a>
+      </nav>
+      <button class="mt-auto btn-primary w-full py-4 rounded-full font-semibold">
+        Subscribe Now
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Overlay -->
+  <div id="searchOverlay" class="modal-overlay fixed inset-0 z-50 bg-[var(--fg)]/60 backdrop-blur-sm flex items-start justify-center pt-24 px-4">
+    <div class="modal-content bg-[var(--card)] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
+      <div class="p-6">
+        <div class="flex items-center gap-4 mb-6">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input 
+            type="text" 
+            id="globalSearch" 
+            placeholder="Search recipes, ingredients, cuisines..."
+            class="flex-1 text-xl font-medium bg-transparent outline-none"
+            style="color: var(--fg);"
+          >
+          <button id="closeSearch" class="p-2 rounded-full hover:bg-[var(--warm)] transition-colors" aria-label="Close search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="searchResults" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="pt-24 lg:pt-32 pb-12 lg:pb-20 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-6 order-2 lg:order-1">
+          <div class="animate-on-scroll inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--warm)] text-[var(--accent)] text-sm font-semibold mb-6">
+            <span class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+            New recipes every week
+          </div>
+          <h1 class="animate-on-scroll stagger-1 font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6">
+            Discover Recipes<br>
+            <span class="text-[var(--accent)] italic">Worth Sharing</span>
+          </h1>
+          <p class="animate-on-scroll stagger-2 text-lg lg:text-xl text-[var(--muted)] leading-relaxed mb-8 max-w-lg">
+            From quick weeknight dinners to impressive weekend feasts. Find your next favorite dish from our collection of tested, perfected recipes.
+          </p>
+          <div class="animate-on-scroll stagger-3 flex flex-wrap gap-4">
+            <a href="#recipes" class="btn-primary px-7 py-3.5 rounded-full font-semibold inline-flex items-center gap-2">
+              Browse Recipes
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="animate-on-scroll stagger-4 flex gap-10 mt-12 pt-8 border-t border-[var(--border)]">
+            <div>
+              <div class="font-display text-3xl font-bold">500+</div>
+              <div class="text-sm text-[var(--muted)] mt-1">Recipes</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-bold">89K</div>
+              <div class="text-sm text-[var(--muted)] mt-1">Home Cooks</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-bold">4.9</div>
+              <div class="text-sm text-[var(--muted)] mt-1">Avg Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="animate-on-scroll lg:col-span-6 order-1 lg:order-2 relative">
+          <div class="aspect-[4/5] lg:aspect-square rounded-3xl overflow-hidden relative" style="background: linear-gradient(135deg, #E8B4A0 0%, #C65D3B 50%, #8B4513 100%);">
+            <svg class="absolute inset-0 w-full h-full p-16 opacity-20" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="0.5">
+              <circle cx="50" cy="50" r="35"/>
+              <circle cx="50" cy="50" r="25"/>
+              <path d="M50 15 L50 85 M15 50 L85 50" stroke-dasharray="3 3"/>
+            </svg>
+            
+            <div class="absolute top-4 left-4 lg:top-8 lg:left-8 bg-white rounded-2xl p-3 shadow-xl">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[var(--accent)]/10 flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xs text-[var(--muted)]">Top Rated</div>
+                  <div class="font-semibold text-sm">4.9 Rating</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Pills -->
+  <section id="categories" class="py-8 border-y border-[var(--border)] bg-[var(--cream)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide" id="filterContainer">
+        <button class="filter-chip active px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap" data-filter="all">
+          All Recipes
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="breakfast">
+          Breakfast
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="lunch">
+          Lunch
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="dinner">
+          Dinner
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="dessert">
+          Desserts
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="quick">
+          Under 30min
+        </button>
+        <button class="filter-chip px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap text-[var(--muted)]" data-filter="vegetarian">
+          Vegetarian
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipes Section -->
+  <section id="recipes" class="py-12 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="font-display text-3xl lg:text-4xl font-bold mb-2">Latest Recipes</h2>
+          <p class="text-[var(--muted)]">Tap a recipe to see how to make it</p>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-sm text-[var(--muted)]">
+          <span id="recipeCount">18 recipes</span>
+        </div>
+      </div>
+
+      <div id="recipeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Recipes injected here -->
+      </div>
+
+      <div id="emptyState" class="hidden text-center py-20">
+        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-[var(--warm)] flex items-center justify-center">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-2xl font-semibold mb-2">No recipes found</h3>
+        <p class="text-[var(--muted)]">Try adjusting your filters or search terms</p>
+      </div>
+
+      <div class="text-center mt-12">
+        <button id="loadMore" class="btn-secondary px-8 py-3 rounded-full font-semibold inline-flex items-center gap-2">
+          Load More Recipes
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12l7 7 7-7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Section -->
+  <section id="trending" class="py-12 lg:py-20 bg-[var(--fg)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-wider">What's Hot</span>
+          <h2 class="font-display text-3xl lg:text-4xl font-bold mt-2 text-white">Trending This Week</h2>
+        </div>
+      </div>
+
+      <div id="trendingGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Trending injected here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="modal-overlay fixed inset-0 z-50 bg-[var(--fg)]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-content bg-[var(--card)] rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl">
+      <div id="modalBody" class="overflow-y-auto max-h-[90vh]">
+        <!-- Modal content injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div>
+          <div class="font-display text-2xl font-bold mb-4">Savory Stories</div>
+          <p class="text-sm text-[var(--muted)] leading-relaxed">
+            Crafting memorable meals, one recipe at a time.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Explore</h4>
+          <ul class="space-y-2 text-sm text-[var(--muted)]">
+            <li><a href="#" class="hover:text-[var(--accent)] transition-colors">All Recipes</a></li>
+            <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Collections</a></li>
+            <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Seasonal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Company</h4>
+          <ul class="space-y-2 text-sm text-[var(--muted)]">
+            <li><a href="#" class="hover:text-[var(--accent)] transition-colors">About Us</a></li>
+            <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Connect</h4>
+          <div class="flex gap-3">
+            <a href="#" class="w-10 h-10 rounded-full border border-[var(--border)] flex items-center justify-center hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-[var(--border)] text-center text-sm text-[var(--muted)]">
+        <p>2024 Savory Stories. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ============ RECIPE DATA WITH STEPS ============
+    const recipes = [
+      {
+        id: 1,
+        title: "Lemon Herb Roasted Chicken",
+        category: "dinner",
+        time: 75,
+        timeLabel: "1h 15m",
+        difficulty: "Easy",
+        rating: 4.8,
+        reviews: 234,
+        likes: 342,
+        servings: 4,
+        vegetarian: false,
+        quick: false,
+        gradient: "linear-gradient(135deg, #E8B4A0 0%, #C65D3B 100%)",
+        description: "A perfectly golden roasted chicken with fragrant herbs and citrus.",
+        ingredientsList: ["1 whole chicken (4 lbs)", "2 lemons (sliced)", "Fresh rosemary sprigs", "Fresh thyme sprigs", "6 garlic cloves", "3 tbsp olive oil", "2 tbsp butter", "Salt & black pepper"],
+        steps: [
+          "Preheat oven to 425°F (220°C). Remove chicken from fridge 30 minutes before cooking.",
+          "Pat chicken dry with paper towels. Season inside and out generously with salt and pepper.",
+          "Stuff cavity with lemon slices, garlic, rosemary, and thyme. Tie legs together with kitchen twine.",
+          "Rub outside with olive oil and softened butter. Arrange remaining lemon slices around the chicken.",
+          "Roast for 1 hour 15 minutes, or until internal temperature reaches 165°F (74°C) in the thickest part.",
+          "Let rest for 15 minutes before carving. Serve with pan juices."
+        ]
+      },
+      {
+        id: 2,
+        title: "Avocado Toast with Poached Eggs",
+        category: "breakfast",
+        time: 15,
+        timeLabel: "15m",
+        difficulty: "Easy",
+        rating: 4.6,
+        reviews: 189,
+        likes: 567,
+        servings: 2,
+        vegetarian: true,
+        quick: true,
+        gradient: "linear-gradient(135deg, #A8D5BA 0%, #5C8A4D 100%)",
+        description: "Creamy avocado on crispy sourdough with perfectly poached eggs.",
+        ingredientsList: ["2 slices sourdough bread", "1 ripe avocado", "2 fresh eggs", "Red chili flakes", "1/2 lime", "Microgreens", "Salt & pepper", "Vinegar for poaching"],
+        steps: [
+          "Toast sourdough slices until golden and crispy on the outside.",
+          "Cut avocado in half, remove pit, and scoop flesh into a bowl. Mash with lime juice, salt, and pepper.",
+          "Bring a pot of water to a gentle simmer. Add a splash of vinegar. Create a gentle whirlpool.",
+          "Crack egg into a small bowl, then slide into simmering water. Cook for 3 minutes for runny yolk.",
+          "Spread mashed avocado generously on toast. Top with poached egg.",
+          "Finish with chili flakes, microgreens, and a pinch of flaky sea salt."
+        ]
+      },
+      {
+        id: 3,
+        title: "Wild Mushroom Risotto",
+        category: "dinner",
+        time: 45,
+        timeLabel: "45m",
+        difficulty: "Medium",
+        rating: 4.9,
+        reviews: 312,
+        likes: 289,
+        servings: 4,
+        vegetarian: true,
+        quick: false,
+        gradient: "linear-gradient(135deg, #C9B8A8 0%, #8B7355 100%)",
+        description: "Creamy arborio rice with a medley of wild mushrooms and parmesan.",
+        ingredientsList: ["1.5 cups arborio rice", "8 oz mixed mushrooms", "1 shallot (minced)", "1/2 cup white wine", "4 cups vegetable stock", "1/2 cup parmesan", "3 tbsp butter", "Fresh thyme"],
+        steps: [
+          "Keep vegetable stock warm in a saucepan over low heat.",
+          "Sauté mushrooms in butter until golden. Season and set aside.",
+          "In the same pan, cook shallots until soft. Add rice, toast for 2 minutes until edges are translucent.",
+          "Add wine and stir until absorbed. Begin adding warm stock one ladle at a time, stirring frequently.",
+          "Continue adding stock and stirring for about 18-20 minutes until rice is al dente and creamy.",
+          "Remove from heat. Stir in mushrooms, parmesan, and remaining butter. Serve immediately."
+        ]
+      },
+      {
+        id: 4,
+        title: "Fresh Berry Summer Tart",
+        category: "dessert",
+        time: 120,
+        timeLabel: "2h",
+        difficulty: "Medium",
+        rating: 4.7,
+        reviews: 156,
+        likes: 421,
+        servings: 8,
+        vegetarian: true,
+        quick: false,
+        gradient: "linear-gradient(135deg, #F5B7B1 0%, #C0392B 100%)",
+        description: "Buttery pastry cream topped with fresh seasonal berries.",
+        ingredientsList: ["1 Pâte sablée crust", "2 cups pastry cream", "Fresh strawberries", "Fresh blueberries", "Fresh raspberries", "Apricot jam for glaze"],
+        steps: [
+          "Bake the tart shell at 350°F (175°C) for 20-25 minutes until golden. Let cool completely.",
+          "Prepare pastry cream: Heat milk with vanilla. Whisk yolks, sugar, and cornstarch. Temper and cook until thick.",
+          "Strain pastry cream, cover with plastic wrap touching surface, and chill for at least 2 hours.",
+          "Spread chilled pastry cream evenly into the cooled tart shell.",
+          "Arrange fresh berries decoratively on top of the cream.",
+          "Warm apricot jam and brush over berries for a glossy finish. Chill 30 minutes before serving."
+        ]
+      },
+      {
+        id: 5,
+        title: "Mediterranean Grain Bowl",
+        category: "lunch",
+        time: 25,
+        timeLabel: "25m",
+        difficulty: "Easy",
+        rating: 4.5,
+        reviews: 198,
+        likes: 234,
+        servings: 2,
+        vegetarian: true,
+        quick: true,
+        gradient: "linear-gradient(135deg, #F9E79F 0%, #E67E22 100%)",
+        description: "Nutty farro with roasted vegetables, feta, and lemon tahini dressing.",
+        ingredientsList: ["1 cup farro", "1 can chickpeas", "1 cucumber (diced)", "Cherry tomatoes", "Red onion", "Feta cheese", "Kalamata olives", "Tahini & lemon"],
+        steps: [
+          "Cook farro according to package instructions. Drain and let cool slightly.",
+          "Roast chickpeas at 400°F (200°C) for 20 minutes until crispy.",
+          "Whisk tahini, lemon juice, garlic, and water to make the dressing.",
+          "In a large bowl, combine farro, cucumber, tomatoes, onion, and olives.",
+          "Top with roasted chickpeas and crumbled feta cheese.",
+          "Drizzle with tahini dressing and serve at room temperature."
+        ]
+      },
+      {
+        id: 6,
+        title: "Classic French Croissants",
+        category: "breakfast",
+        time: 240,
+        timeLabel: "4h",
+        difficulty: "Hard",
+        rating: 4.9,
+        reviews: 89,
+        likes: 612,
+        servings: 12,
+        vegetarian: true,
+        quick: false,
+        gradient: "linear-gradient(135deg, #F5DEB3 0%, #D2691E 100%)",
+        description: "Flaky, buttery layers achieved through traditional lamination.",
+        ingredientsList: ["500g bread flour", "300g European butter", "50g sugar", "10g salt", "7g instant yeast", "250ml whole milk"],
+        steps: [
+          "Make dough: Mix flour, sugar, salt, yeast, and milk. Knead until smooth. Chill for 1 hour.",
+          "Pound cold butter into a flat rectangle. Keep cold.",
+          "Roll dough into a rectangle. Place butter in center, fold dough over. Seal edges.",
+          "Perform 3 letter folds, chilling 30 minutes between each fold.",
+          "Roll out dough to 5mm thickness. Cut into triangles and roll up into croissants.",
+          "Proof for 2 hours until doubled. Bake at 400°F (200°C) for 15-18 minutes until golden."
+        ]
+      },
+      {
+        id: 7,
+        title: "Grilled Caesar Salad",
+        category: "lunch",
+        time: 20,
+        timeLabel: "20m",
+        difficulty: "Easy",
+        rating: 4.4,
+        reviews: 145,
+        likes: 198,
+        servings: 4,
+        vegetarian: false,
+        quick: true,
+        gradient: "linear-gradient(135deg, #90EE90 0%, #228B22 100%)",
+        description: "Charred romaine hearts with homemade caesar dressing and croutons.",
+        ingredientsList: ["2 romaine hearts", "1/2 cup parmesan", "Anchovy fillets", "1 egg yolk", "2 garlic cloves", "Lemon juice", "Olive oil", "Croutons"],
+        steps: [
+          "Make dressing: Blend egg yolk, garlic, anchovies, lemon, and mustard. Slowly drizzle in oil.",
+          "Stir in grated parmesan. Season to taste.",
+          "Cut romaine hearts in half lengthwise. Brush with oil and grill cut-side down for 2 minutes.",
+          "Place grilled romaine on plates. Drizzle generously with caesar dressing.",
+          "Top with homemade croutons and shaved parmesan.",
+          "Serve immediately while the lettuce is still slightly warm."
+        ]
+      },
+      {
+        id: 8,
+        title: "Dark Chocolate Mousse",
+        category: "dessert",
+        time: 30,
+        timeLabel: "30m",
+        difficulty: "Medium",
+        rating: 4.8,
+        reviews: 267,
+        likes: 445,
+        servings: 6,
+        vegetarian: true,
+        quick: true,
+        gradient: "linear-gradient(135deg, #8B4513 0%, #3E2723 100%)",
+        description: "Silky smooth mousse with 70% dark chocolate and fresh whipped cream.",
+        ingredientsList: ["200g dark chocolate (70%)", "300ml heavy cream", "3 egg yolks", "40g sugar", "1 tsp vanilla extract", "Pinch of salt"],
+        steps: [
+          "Melt chocolate over a double boiler. Let cool slightly until just warm.",
+          "Whisk egg yolks and sugar until pale and thick.",
+          "Whip heavy cream to soft peaks. Keep chilled.",
+          "Fold egg mixture into cooled chocolate, then gently fold in whipped cream.",
+          "Divide among serving glasses. Chill for at least 2 hours to set.",
+          "Serve topped with whipped cream and chocolate shavings."
+        ]
+      },
+      {
+        id: 9,
+        title: "Pan-Seared Salmon",
+        category: "dinner",
+        time: 25,
+        timeLabel: "25m",
+        difficulty: "Easy",
+        rating: 4.7,
+        reviews: 298,
+        likes: 378,
+        servings: 2,
+        vegetarian: false,
+        quick: true,
+        gradient: "linear-gradient(135deg, #FA8072 0%, #CD5C5C 100%)",
+        description: "Crispy-skinned salmon with lemon butter sauce and fresh dill.",
+        ingredientsList: ["2 salmon fillets", "3 tbsp butter", "1 lemon", "Fresh dill", "2 garlic cloves", "1 tbsp capers", "Olive oil", "Salt & pepper"],
+        steps: [
+          "Pat salmon dry and season generously with salt and pepper.",
+          "Heat oil in a pan over medium-high heat. Place salmon skin-side down.",
+          "Press gently for the first minute. Cook 4 minutes on skin side until crispy.",
+          "Flip and cook 2-3 more minutes. Remove salmon to a plate.",
+          "In same pan, melt butter with garlic. Add capers and lemon juice.",
+          "Spoon sauce over salmon and garnish with fresh dill."
+        ]
+      },
+      {
+        id: 10,
+        title: "Fluffy Pancake Stack",
+        category: "breakfast",
+        time: 25,
+        timeLabel: "25m",
+        difficulty: "Easy",
+        rating: 4.6,
+        reviews: 412,
+        likes: 534,
+        servings: 4,
+        vegetarian: true,
+        quick: true,
+        gradient: "linear-gradient(135deg, #FFE4B5 0%, #DEB887 100%)",
+        description: "Light and fluffy buttermilk pancakes with maple syrup and berries.",
+        ingredientsList: ["2 cups all-purpose flour", "2 cups buttermilk", "2 eggs", "4 tbsp melted butter", "2 tbsp sugar", "2 tsp baking powder", "1 tsp vanilla", "Pinch of salt"],
+        steps: [
+          "Whisk flour, sugar, baking powder, and salt in a large bowl.",
+          "In another bowl, whisk buttermilk, eggs, melted butter, and vanilla.",
+          "Pour wet ingredients into dry. Mix until just combined—lumps are okay!",
+          "Heat a griddle or non-stick pan over medium heat. Grease lightly.",
+          "Pour 1/4 cup batter per pancake. Flip when bubbles form on surface.",
+          "Serve stacked with maple syrup, butter, and fresh berries."
+        ]
+      }
+    ];
+
+    // ============ STATE ============
+    let currentFilter = 'all';
+    let visibleCount = 6;
+    let likedRecipes = new Set();
+
+    // ============ DOM ELEMENTS ============
+    const recipeGrid = document.getElementById('recipeGrid');
+    const trendingGrid = document.getElementById('trendingGrid');
+    const filterContainer = document.getElementById('filterContainer');
+    const loadMoreBtn = document.getElementById('loadMore');
+    const emptyState = document.getElementById('emptyState');
+    const recipeCount = document.getElementById('recipeCount');
+    const menuToggle = document.getElementById('menuToggle');
+    const closeMenu = document.getElementById('closeMenu');
+    const mobileNav = document.getElementById('mobileNav');
+    const searchToggle = document.getElementById('searchToggle');
+    const searchOverlay = document.getElementById('searchOverlay');
+    const closeSearch = document.getElementById('closeSearch');
+    const globalSearch = document.getElementById('globalSearch');
+    const searchResults = document.getElementById('searchResults');
+    const recipeModal = document.getElementById('recipeModal');
+    const modalBody = document.getElementById('modalBody');
+
+    // ============ HELPER FUNCTIONS ============
+    function renderStars(rating) {
+      const fullStars = Math.floor(rating);
+      let html = '';
+      for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+          html += '<svg class="w-4 h-4 star-filled" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        } else {
+          html += '<svg class="w-4 h-4 star-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        }
+      }
+      return html;
+    }
+
+    function getCategoryColor(category) {
+      const colors = {
+        breakfast: '#F59E0B',
+        lunch: '#10B981',
+        dinner: '#8B5CF6',
+        dessert: '#EC4899'
+      };
+      return colors[category] || '#6B7280';
+    }
+
+    // ============ RENDER FUNCTIONS ============
+    function renderRecipes() {
+      let filtered = recipes;
+
+      if (currentFilter !== 'all') {
+        if (currentFilter === 'quick') {
+          filtered = recipes.filter(r => r.quick);
+        } else if (currentFilter === 'vegetarian') {
+          filtered = recipes.filter(r => r.vegetarian);
+        } else {
+          filtered = recipes.filter(r => r.category === currentFilter);
+        }
+      }
+
+      const toShow = filtered.slice(0, visibleCount);
+
+      if (toShow.length === 0) {
+        recipeGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        loadMoreBtn.classList.add('hidden');
+        recipeCount.textContent = '0 recipes';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      loadMoreBtn.classList.toggle('hidden', visibleCount >= filtered.length);
+      recipeCount.textContent = `${filtered.length} recipes`;
+
+      recipeGrid.innerHTML = toShow.map((recipe, index) => `
+        <article class="recipe-card bg-[var(--card)] rounded-2xl overflow-hidden border border-[var(--border)] animate-on-scroll stagger-${Math.min(index + 1, 8)}" data-id="${recipe.id}">
+          <div class="aspect-[4/3] overflow-hidden relative" style="background: ${recipe.gradient};">
+            <div class="card-image w-full h-full flex items-center justify-center">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1" opacity="0.25">
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+                <line x1="6" y1="17" x2="18" y2="17"/>
+              </svg>
+            </div>
+            
+            <span class="time-badge absolute top-3 left-3 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              ${recipe.timeLabel}
+            </span>
+            
+            <button class="like-btn ${likedRecipes.has(recipe.id) ? 'liked' : ''} absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow-md" data-id="${recipe.id}" aria-label="Like recipe">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${likedRecipes.has(recipe.id) ? 'var(--accent)' : 'none'}" stroke="${likedRecipes.has(recipe.id) ? 'var(--accent)' : 'currentColor'}" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </button>
+
+            <div class="quick-view absolute bottom-3 left-3 right-3">
+              <button class="w-full py-2.5 rounded-xl bg-white/95 backdrop-blur-sm text-sm font-semibold hover:bg-white transition-colors">
+                Tap to View Recipe
+              </button>
+            </div>
+          </div>
+          
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider" style="color: ${getCategoryColor(recipe.category)};">${recipe.category}</span>
+              <span class="text-xs text-[var(--muted)]">•</span>
+              <span class="text-xs text-[var(--muted)]">${recipe.difficulty}</span>
+            </div>
+            
+            <h3 class="font-display text-xl font-semibold mb-3 leading-tight">${recipe.title}</h3>
+            <p class="text-sm text-[var(--muted)] line-clamp-2">${recipe.description}</p>
+          </div>
+        </article>
+      `).join('');
+
+      observeElements();
+    }
+
+    function renderTrending() {
+      const trending = [...recipes].sort((a, b) => b.likes - a.likes).slice(0, 4);
+
+      trendingGrid.innerHTML = trending.map((recipe, index) => `
+        <div class="trending-card bg-white/10 rounded-2xl overflow-hidden cursor-pointer animate-on-scroll stagger-${index + 1}" data-id="${recipe.id}">
+          <div class="aspect-[3/4] relative" style="background: ${recipe.gradient};">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="font-display text-6xl font-bold text-white/20">${index + 1}</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent">
+              <span class="text-xs font-semibold text-white/80 uppercase tracking-wider">${recipe.category}</span>
+              <h3 class="font-display text-lg font-semibold text-white mt-1">${recipe.title}</h3>
+              <div class="flex items-center gap-2 mt-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--accent)" stroke="var(--accent)" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span class="text-sm text-white/80">${recipe.likes} likes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      observeElements();
+    }
+
+    function renderSearchResults(query) {
+      if (!query.trim()) {
+        searchResults.innerHTML = '<p class="text-[var(--muted)] text-center py-8">Start typing to search recipes...</p>';
+        return;
+      }
+
+      const results = recipes.filter(r => 
+        r.title.toLowerCase().includes(query.toLowerCase()) ||
+        r.category.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 6);
+
+      if (results.length === 0) {
+        searchResults.innerHTML = '<p class="text-[var(--muted)] text-center py-8">No recipes found.</p>';
+        return;
+      }
+
+      searchResults.innerHTML = results.map(recipe => `
+        <button class="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-[var(--warm)] transition-colors text-left search-result" data-id="${recipe.id}">
+          <div class="w-16 h-16 rounded-xl flex-shrink-0" style="background: ${recipe.gradient};"></div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-semibold truncate">${recipe.title}</h4>
+            <div class="flex items-center gap-2 text-sm text-[var(--muted)]">
+              <span>${recipe.category}</span>
+              <span>•</span>
+              <span>${recipe.timeLabel}</span>
+            </div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openModal(recipeId) {
+      const recipe = recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      modalBody.innerHTML = `
+        <div class="relative">
+          <button class="close-modal absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow-lg z-10 hover:bg-white transition-colors" aria-label="Close modal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          
+          <!-- Photo Section -->
+          <div class="aspect-video w-full relative" style="background: ${recipe.gradient};">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="0.8" opacity="0.4">
+                <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+                <line x1="6" y1="17" x2="18" y2="17"/>
+              </svg>
+            </div>
+            <div class="absolute bottom-4 left-4 flex gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold text-white bg-black/30 backdrop-blur-sm">${recipe.timeLabel}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold text-white bg-black/30 backdrop-blur-sm">${recipe.difficulty}</span>
+            </div>
+          </div>
+          
+          <div class="p-6 lg:p-8">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold text-white" style="background: ${getCategoryColor(recipe.category)};">${recipe.category}</span>
+            
+            <h2 class="font-display text-2xl lg:text-3xl font-bold mt-3 mb-2">${recipe.title}</h2>
+            <p class="text-[var(--muted)] mb-6">${recipe.description}</p>
+            
+            <div class="flex flex-wrap items-center gap-4 pb-6 mb-6 border-b border-[var(--border)]">
+              <div class="flex items-center gap-1">
+                ${renderStars(recipe.rating)}
+                <span class="text-sm font-medium ml-1">${recipe.rating}</span>
+                <span class="text-sm text-[var(--muted)]">(${recipe.reviews} reviews)</span>
+              </div>
+              <div class="text-sm text-[var(--muted)]">Serves ${recipe.servings}</div>
+            </div>
+            
+            <!-- Ingredients -->
+            <div class="mb-8">
+              <h3 class="font-display text-xl font-semibold mb-4">Ingredients</h3>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${recipe.ingredientsList.map(ing => `
+                  <li class="flex items-center gap-3 p-2 rounded-lg bg-[var(--warm)] text-sm">
+                    <svg class="w-4 h-4 text-[var(--accent)] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    ${ing}
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="mb-6">
+              <h3 class="font-display text-xl font-semibold mb-6">How to Make It</h3>
+              <div class="space-y-0">
+                ${recipe.steps.map((step, i) => `
+                  <div class="step-item">
+                    <div class="step-number">${i + 1}</div>
+                    <p class="text-[var(--muted)] leading-relaxed pt-1">${step}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <button class="btn-primary w-full py-4 rounded-xl font-semibold flex items-center justify-center gap-2 mt-4">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              Save Recipe
+            </button>
+          </div>
+        </div>
+      `;
+
+      recipeModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      modalBody.querySelector('.close-modal').addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      recipeModal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ============ EVENT HANDLERS ============
+    function observeElements() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+      document.querySelectorAll('.animate-on-scroll:not(.visible)').forEach(el => observer.observe(el));
+    }
+
+    filterContainer.addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+
+      filterContainer.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.remove('active');
+        c.classList.add('text-[var(--muted)]');
+      });
+      chip.classList.add('active');
+      chip.classList.remove('text-[var(--muted)]');
+
+      currentFilter = chip.dataset.filter;
+      visibleCount = 6;
+      renderRecipes();
+    });
+
+    recipeGrid.addEventListener('click', (e) => {
+      const likeBtn = e.target.closest('.like-btn');
+      if (likeBtn) {
+        e.stopPropagation();
+        const id = parseInt(likeBtn.dataset.id);
+        const recipe = recipes.find(r => r.id === id);
+        
+        if (likedRecipes.has(id)) {
+          likedRecipes.delete(id);
+          recipe.likes--;
+        } else {
+          likedRecipes.add(id);
+          recipe.likes++;
+        }
+        
+        renderRecipes();
+        return;
+      }
+
+      const card = e.target.closest('.recipe-card');
+      if (card) {
+        openModal(parseInt(card.dataset.id));
+      }
+    });
+
+    trendingGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.trending-card');
+      if (card) {
+        openModal(parseInt(card.dataset.id));
+      }
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+      visibleCount += 3;
+      renderRecipes();
+    });
+
+    menuToggle.addEventListener('click', () => {
+      mobileNav.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    closeMenu.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    searchToggle.addEventListener('click', () => {
+      searchOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => globalSearch.focus(), 100);
+    });
+
+    closeSearch.addEventListener('click', () => {
+      searchOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      globalSearch.value = '';
+    });
+
+    let searchTimeout;
+    globalSearch.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => renderSearchResults(e.target.value), 200);
+    });
+
+    searchResults.addEventListener('click', (e) => {
+      const btn = e.target.closest('.search-result');
+      if (btn) {
+        searchOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+        globalSearch.value = '';
+        openModal(parseInt(btn.dataset.id));
+      }
+    });
+
+    recipeModal.addEventListener('click', (e) => {
+      if (e.target === recipeModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (recipeModal.classList.contains('open')) closeModal();
+        if (searchOverlay.classList.contains('open')) {
+          searchOverlay.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+        if (mobileNav.classList.contains('open')) {
+          mobileNav.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      }
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // ============ INIT ============
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRecipes();
+      renderTrending();
+      observeElements();
+
+      setTimeout(() => {
+        document.querySelectorAll('.animate-on-scroll').forEach((el, i) => {
+          if (el.getBoundingClientRect().top < window.innerHeight) {
+            setTimeout(() => el.classList.add('visible'), i * 50);
+          }
+        });
+      }, 100);
+    });
+  </script>
+</body>
+</html>
